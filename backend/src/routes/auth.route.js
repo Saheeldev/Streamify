@@ -11,4 +11,11 @@ router.post("/logout", authController.logout);
 
 router.post("/onboarding",protectedRoute ,authController.onboard);
 
+router.get("/me", protectedRoute, (req,res)=>{
+    res.status(200).json({
+        sucess:true,
+        user:req.user,
+    })
+})
+
 module.exports = router;
