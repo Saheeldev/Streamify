@@ -100,9 +100,7 @@ async function login(req,res){
             });
         }
 
-        const user = await userModel.findOne({
-            email
-        })
+        const user = await userModel.findOne({ email }).select("+password");
 
         if(!user) return res.status(401).json({
             message: "Invalid credentials"
@@ -128,9 +126,12 @@ async function login(req,res){
             secure:process.env.NODE_ENV === 'production',
         })
 
+        const userResponse = user.toObject();
+        delete userResponse.password;
+
         res.status(200).json({
             success: true,
-            user
+            userResponse
         })
     } 
     catch (err) 
