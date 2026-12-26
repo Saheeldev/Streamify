@@ -67,7 +67,7 @@ async function signup(req,res){
             expiresIn:"7d"
         });
 
-        res.cookie("jwt",token,{
+        res.cookie("token",token,{
             maxAge: 7*24*60*60*1000,
             httpOnly: true, //This is for preventing XSS attacks
             sameSite: "strict", //This is for preventing CSRF attacks
@@ -150,8 +150,62 @@ function logout(req,res){
    })
 }
 
+
+async function onboard(req,res){
+    try {
+        const userId = req.user._id;
+
+        const{fullName, bio, nativeLanguage, learingLanguage, location} = req.body;
+
+        if(!fullName || !bio || !nativeLanguage || !learingLanguage || !location)
+        {
+            return res.status(400).json({
+                message:"All fields are required",
+                missingFields: [
+                    !fullName && "fullName",
+                    !bio && "bio",
+                    !nativeLanguage && "learinglanguage",
+                    !learingLanguage && "learingLanguage",
+                    !location && "location",
+                ].filter(Boolean),
+            })
+        }
+
+        const updatedUser = await userModel.findByIdAndUpdate(userId,{
+            ...req.body,
+            isOnborded: true,
+        },{new:true});
+
+        if(!updatedUser) return res.status(404).json({ message: "User not found"});
+        
+        try {
+                
+            await upsertStreamUser({
+                id: updatedUser._id.toString(),
+                name: updatedUser.fullName,
+                image: updatedUser.profilePic || "",
+            })
+            console.log("Stream updated after onboarding");
+        } catch (Streamerror) {
+            console.log("Error updating Stream while onBoarding : ",Streamerror);
+        }
+
+        res.status(200).json({ success: true, user: updatedUser});
+
+    } 
+    catch (error) 
+    {
+        console.error("Onboarding error: ",error);
+        res.status(500).json({
+            message:"Internal Server Error"
+        })
+    }
+}
+
+
 module.exports = {
     signup,
     login,
     logout,
+    onboard
 }
