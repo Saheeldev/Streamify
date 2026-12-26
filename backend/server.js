@@ -9,8 +9,9 @@ const PORT = process.env.PORT;
 
 connectDB();
 
-app.use("/api/auth",authRoutes);
 app.use(express.json());
+app.use("/api/auth",authRoutes);
+
 
 app.listen(PORT,()=>{
     console.log("Server has Started");

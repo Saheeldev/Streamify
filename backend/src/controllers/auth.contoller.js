@@ -1,4 +1,6 @@
-const userModel = require("../models/user.model")
+const { upsertStreamUser } = require("../lib/stream");
+const userModel = require("../models/user.model");
+const jwt = require("jsonwebtoken");
 
 async function signup(req,res){
     const {fullName,email,password} = req.body;
@@ -26,7 +28,7 @@ async function signup(req,res){
             });
         }
 
-        const existingUser = userModel.findOne({
+        const existingUser = await userModel.findOne({
             email
         })
 
@@ -40,25 +42,112 @@ async function signup(req,res){
         const idx = Math.floor(Math.random() *100) +1;
         const randomAvatar = `https://avatar.shifaul.dev/avatar/${idx}`;
 
-        const newUser = new userModel.create({
+        const newUser = await userModel.create({
             email,
             fullName,
             password,
             profilePic: randomAvatar,
+        });
+
+        try 
+        {
+            await upsertStreamUser({
+                id:newUser._id.toString(),
+                name: newUser.fullName,
+                image: newUser.profilePic || "",
+            })
+            console.log("Stream Created");
+        } 
+        catch (error) 
+        {   
+            console.log("Error in Stream: ",error);
+        }
+
+        const token = jwt.sign({userId: newUser._id},process.env.JWT_SECRET_KEY,{
+            expiresIn:"7d"
+        });
+
+        res.cookie("jwt",token,{
+            maxAge: 7*24*60*60*1000,
+            httpOnly: true, //This is for preventing XSS attacks
+            sameSite: "strict", //This is for preventing CSRF attacks
+            secure:process.env.NODE_ENV === 'production',
+        })
+
+        res.status(201).json({
+            success:true,
+            user:newUser,
         })
     }
     catch(err){
-
+        console.log("Error is signup: ",err);
+        res.status(500).json({
+            message:"Interval Server Error"
+        })
     }
     
 }
 
 async function login(req,res){
-    res.send("Login route");
+    
+    try {
+        const {email,password} = req.body;
+
+        if(!email || !password)
+        {
+            return res.status(401).json({
+                message: "All feilds are required"
+            });
+        }
+
+        const user = await userModel.findOne({
+            email
+        })
+
+        if(!user) return res.status(401).json({
+            message: "Invalid credentials"
+        })
+
+        const isPasswordCorrect = await user.matchPassword(password);
+
+        if(!isPasswordCorrect)
+        {
+            return res.status(401).json({
+                message: "Invalid credentails"
+            })
+        }
+
+        const token = jwt.sign({userId: user._id},process.env.JWT_SECRET_KEY,{
+            expiresIn:"7d"
+        });
+
+        res.cookie("token",token,{
+            maxAge: 7*24*60*60*1000,
+            httpOnly: true, //This is for preventing XSS attacks
+            sameSite: "strict", //This is for preventing CSRF attacks
+            secure:process.env.NODE_ENV === 'production',
+        })
+
+        res.status(200).json({
+            success: true,
+            user
+        })
+    } 
+    catch (err) 
+    {
+        console.log("Error in login controller", err.message);
+        res.status(500).json({
+            message: "Internal Server Error"
+        })
+    }
 }
 
 function logout(req,res){
-    res.send("Logout route");
+   res.clearCookie("token")
+   res.status(200).json({
+    success: true,
+    message: "Logout successful"
+   })
 }
 
 module.exports = {

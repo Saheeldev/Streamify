@@ -59,9 +59,7 @@ const userSchema = new mongoose.Schema({
 
 },{timestamps:true})
 
-const user = mongoose.model("user", userSchema);
 
-//Will Explain this again this is called prehook
 userSchema.pre("save", async function(next){
    
     if(!this.isModified("password")) return next();
@@ -76,6 +74,11 @@ userSchema.pre("save", async function(next){
     }
 })
 
+userSchema.methods.matchPassword = async function (enteredPassword) {
+    const isPasswordCorrect = await bcrypt.compare(enteredPassword,this.password);
+    return isPasswordCorrect;
+}
+
+const user = mongoose.model("user", userSchema);
 
 module.exports = user; 
-
