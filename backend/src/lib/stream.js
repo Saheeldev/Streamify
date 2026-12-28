@@ -24,7 +24,17 @@ const upsertStreamUser = async (userData) => {
     }
 };
 
-const generateStreamToken = (userId) => {};
+const generateStreamToken = (userId) => {
+
+    try {
+        //ensure userId is a String
+        const userIdStr = userId.toString();
+        return streamClient.createToken(userIdStr);
+    } catch (error) 
+    {
+        console.error("Error in genearting Stream Token",error.message);
+    }
+};
 
 module.exports = {
     generateStreamToken,

@@ -156,17 +156,17 @@ async function onboard(req,res){
     try {
         const userId = req.user._id;
 
-        const{fullName, bio, nativeLanguage, learingLanguage, location} = req.body;
+        const{fullName, bio, nativeLanguage, learningLanguage, location} = req.body;
 
-        if(!fullName || !bio || !nativeLanguage || !learingLanguage || !location)
+        if(!fullName || !bio || !nativeLanguage || !learningLanguage || !location)
         {
             return res.status(400).json({
                 message:"All fields are required",
                 missingFields: [
                     !fullName && "fullName",
                     !bio && "bio",
-                    !nativeLanguage && "learinglanguage",
-                    !learingLanguage && "learingLanguage",
+                    !nativeLanguage && "nativeLanguage",
+                    !learningLanguage && "learingLanguage",
                     !location && "location",
                 ].filter(Boolean),
             })
@@ -187,7 +187,8 @@ async function onboard(req,res){
                 image: updatedUser.profilePic || "",
             })
             console.log("Stream updated after onboarding");
-        } catch (Streamerror) {
+        } 
+        catch (Streamerror) {
             console.log("Error updating Stream while onBoarding : ",Streamerror);
         }
 

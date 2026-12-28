@@ -4,17 +4,22 @@ const cookieParser = require("cookie-parser")
 
 const app = express();
 const authRoutes = require("./src/routes/auth.route");
+const userRoutes = require("./src/routes/user.route");
+const chatRoutes = require("./src/routes/chat.route");
+
+
 const connectDB = require("./src/db/db");
-
-const PORT = process.env.PORT;
-
 connectDB();
+
 
 app.use(express.json());
 app.use(cookieParser());
+
 app.use("/api/auth",authRoutes);
+app.use("/api/users",userRoutes);
+app.use("/api/chat", chatRoutes);
 
-
+const PORT = process.env.PORT;
 app.listen(PORT,()=>{
     console.log("Server has Started");
 })
