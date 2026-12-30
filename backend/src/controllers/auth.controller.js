@@ -166,7 +166,7 @@ async function onboard(req,res){
                     !fullName && "fullName",
                     !bio && "bio",
                     !nativeLanguage && "nativeLanguage",
-                    !learningLanguage && "learingLanguage",
+                    !learningLanguage && "learningLanguage",
                     !location && "location",
                 ].filter(Boolean),
             })
@@ -174,7 +174,7 @@ async function onboard(req,res){
 
         const updatedUser = await userModel.findByIdAndUpdate(userId,{
             ...req.body,
-            isOnborded: true,
+            isOnboarded: true,
         },{new:true});
 
         if(!updatedUser) return res.status(404).json({ message: "User not found"});

@@ -36,9 +36,9 @@ const userSchema = new mongoose.Schema({
         default:""
     },
 
-    learingLanguage:{
-        type: String,
-        default:""
+    learningLanguage:{
+    type: String,
+    default:""
     },
 
     location:{
