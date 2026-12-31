@@ -10,7 +10,7 @@ async function getRecommendedUsers(req,res){
             $and : [
                 { _id: {$ne: currentUserId}},
                 { $id: {$nin: currentUser.friends}},
-                {isOnborded: true}, 
+                {isOnboarded: true}, 
 
             ],
         });

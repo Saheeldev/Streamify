@@ -1,8 +1,7 @@
 import React, { useState } from "react";
 import {ShipWheelIcon} from 'lucide-react';
 import { Link } from "react-router-dom";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { signup } from "../lib/api";
+import useSignup from "../hooks/useSignup";
 const SignUpPage = () => {
   const [signupData, setSignupData] = useState({
     fullName: "",
@@ -10,12 +9,7 @@ const SignUpPage = () => {
     password: "",
   });
 
-  const queryClient = useQueryClient();
-
-  const {mutate:SignupMutation,isPending,error} = useMutation({
-    mutationFn: signup,
-    onSuccess: ()=> queryClient.invalidateQueries({ queryKey: ["authUser"] })
-  })
+  const {isPending, error, SignupMutation} = useSignup();
 
   const handleSignup = (event) =>{
     event.preventDefault();

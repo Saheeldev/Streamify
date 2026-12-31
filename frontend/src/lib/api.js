@@ -5,6 +5,12 @@ export const signup = async (signupData)=>{
       return await response.data;
 }
 
+export const login = async (loginData)=>{
+      const response = await axiosInstance.post("/auth/login", loginData);
+      return await response.data;
+}
+
+
 
 export const getAuthUser = async ()=>{
       const res = await axiosInstance.get("/auth/me");

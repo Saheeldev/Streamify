@@ -31,17 +31,11 @@ const OnBoardingPage = () => {
     }
   })
 
-  // const handleSubmit = (e) =>{
-  //   e.preventDefault();
-  //   onboardingMutation(formState);
-  // }
-const handleSubmit = (e) => {
-  e.preventDefault();
 
-  console.log("Complete Form State:", formState);
-
-  onboardingMutation(formState);
-};
+    const handleSubmit = (e) => {
+      e.preventDefault();
+      onboardingMutation(formState);
+    };
   const handleRandomAvatar = () =>{
       const idx = Math.floor(Math.random() *100)+1;
       const randomAvatar = `https://avatar.shifaul.dev/avatar/${idx}`;
