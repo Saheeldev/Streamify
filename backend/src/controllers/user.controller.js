@@ -9,7 +9,7 @@ async function getRecommendedUsers(req,res){
         const recommendedUsers = await userModel.find({
             $and : [
                 { _id: {$ne: currentUserId}},
-                { $id: {$nin: currentUser.friends}},
+                { _id: {$nin: currentUser.friends}},
                 {isOnboarded: true}, 
 
             ],
@@ -154,7 +154,7 @@ async function getFriendRequests(req,res)
         }).populate("sender","fullName profilePic nativeLanguage learningLanguage");
 
         const acceptedReqs = await friendRequestModel.find({
-            sender: "pending",
+            sender: req.user.id,
             status: "accepted",
         }).populate("recipient", "fullName profilePic");
 

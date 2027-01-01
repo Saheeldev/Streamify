@@ -1,27 +1,25 @@
 const mongoose = require("mongoose");
 
 const friendRequestSchema = new mongoose.Schema({
-    sender:{
+    sender: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "user",
         required: true,
     },
-    recipients:{
+    recipient: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "user",
         required: true,
     },
-    status:{
+    status: {
         type: String,
-        enum:["pending", "accepted"],
+        enum: ["pending", "accepted"],
         default: "pending",
     }
-},{
+}, {
     timestamps: true
-})
+});
 
 const FriendRequest = mongoose.model("FriendRequest", friendRequestSchema);
 
-module.exports = {
-    FriendRequest,
-}
+module.exports = FriendRequest;
